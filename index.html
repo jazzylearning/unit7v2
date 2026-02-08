@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced English Grammar Practice</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #e2e8f0; }
+        .correct { background-color: #064e3b !important; border-color: #10b981 !important; color: #a7f3d0 !important; }
+        .incorrect { background-color: #7f1d1d !important; border-color: #ef4444 !important; color: #fecaca !important; }
+        .answer-input {
+            transition: all 0.3s ease;
+            background: #1e293b;
+            color: #f1f5f9;
+            caret-color: #818cf8;
+        }
+        .answer-input::placeholder { color: #475569; }
+        .answer-input:focus { box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.4); border-color: #818cf8 !important; }
+        .correction-text { font-size: 0.8rem; margin-top: 4px; }
+        .exercise-card {
+            background: #1e293b;
+            border-left: 4px solid #334155;
+            transition: all 0.3s ease;
+        }
+        .exercise-card:hover { background: #243047; }
+        .exercise-card.was-correct { border-left-color: #10b981; background: #0f2a1f; }
+        .exercise-card.was-incorrect { border-left-color: #ef4444; background: #2a1015; }
+        .hint-btn {
+            opacity: 0.5;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .hint-btn:hover { opacity: 1; }
+        .hint-text { display: none; color: #94a3b8; font-style: italic; font-size: 0.8rem; margin-top: 4px; padding: 4px 8px; background: #0f172a; border-radius: 6px; border: 1px solid #334155; }
+        .hint-text.show { display: block; }
+        .section-gradient-1 { background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%); border-color: #3b82f6; }
+        .section-gradient-2 { background: linear-gradient(135deg, #3b1f2b 0%, #1e293b 100%); border-color: #ef4444; }
+        .section-gradient-3 { background: linear-gradient(135deg, #3b2f1a 0%, #1e293b 100%); border-color: #f59e0b; }
+        .section-gradient-4 { background: linear-gradient(135deg, #1a3b2a 0%, #1e293b 100%); border-color: #10b981; }
+        .difficulty-star { color: #f59e0b; font-size: 0.7rem; }
+        .score-ring {
+            width: 56px; height: 56px;
+        }
+        .score-ring circle {
+            transition: stroke-dashoffset 0.6s ease;
+        }
+        @media (max-width: 640px) {
+            .answer-input { width: 100% !important; min-width: 100% !important; }
+            .exercise-sentence { flex-direction: column; }
+        }
+        .reveal-all-btn { position: relative; overflow: hidden; }
+        .reveal-all-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+        .reveal-all-btn:active::after { width: 300px; height: 300px; }
+        /* Tooltip */
+        .info-tooltip { position: relative; }
+        .info-tooltip .tip-content {
+            display: none; position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%);
+            background: #334155; color: #e2e8f0; padding: 8px 12px; border-radius: 8px;
+            font-size: 0.75rem; white-space: nowrap; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .info-tooltip:hover .tip-content { display: block; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white py-10 px-4 border-b border-indigo-800">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-block px-3 py-1 bg-red-500/20 border border-red-500/40 rounded-full text-red-300 text-xs font-semibold mb-3 tracking-wider uppercase">Advanced Level</div>
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">📘 English Grammar Practice</h1>
+            <p class="text-indigo-300 text-sm md:text-base mb-1">80 challenging exercises — <strong>no verb hints</strong>, full context deduction</p>
+            <p class="text-indigo-400 text-xs">You must figure out the correct verb from the situation alone</p>
+            <div class="flex flex-wrap justify-center gap-3 mt-6">
+                <a href="#section1" class="btn btn-sm bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/30">1. Which / That</a>
+                <a href="#section2" class="btn btn-sm bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30">2. Must / Mustn't</a>
+                <a href="#section3" class="btn btn-sm bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30">3. Have to / Don't have to</a>
+                <a href="#section4" class="btn btn-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">4. -ing / -ed</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Score Bar -->
+    <div class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-700">
+        <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-semibold text-slate-400 hidden sm:inline">SCORE</span>
+                <div class="flex items-center gap-2">
+                    <svg class="score-ring" viewBox="0 0 56 56">
+                        <circle cx="28" cy="28" r="24" fill="none" stroke="#334155" stroke-width="4"/>
+                        <circle id="scoreRing" cx="28" cy="28" r="24" fill="none" stroke="#818cf8" stroke-width="4"
+                            stroke-dasharray="150.8" stroke-dashoffset="150.8" stroke-linecap="round"
+                            transform="rotate(-90 28 28)"/>
+                    </svg>
+                    <div>
+                        <span id="overallScore" class="text-lg font-bold text-white">0</span><span class="text-slate-400 text-sm">/80</span>
+                        <div id="overallPercent" class="text-xs text-slate-500">0%</div>
+                    </div>
+                </div>
+                <!-- Mini section scores -->
+                <div class="hidden md:flex gap-2 ml-3">
+                    <span class="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300" id="miniScore1">S1: 0</span>
+                    <span class="text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-300" id="miniScore2">S2: 0</span>
+                    <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300" id="miniScore3">S3: 0</span>
+                    <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300" id="miniScore4">S4: 0</span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="checkAll()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-500 text-white border-0">✓ Check All</button>
+                <button onclick="resetAll()" class="btn btn-sm btn-ghost text-slate-400 hover:text-white">↺ Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 py-8 space-y-14">
+
+        <!-- ==================== SECTION 1: Which vs. That ==================== -->
+        <section id="section1">
+            <div class="section-gradient-1 rounded-2xl p-6 mb-6 border">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-blue-200 flex items-center gap-2">
+                            <span class="text-3xl">1️⃣</span> Which vs. That
+                        </h2>
+                        <p class="text-blue-300/70 text-sm mt-1"><strong>that</strong> = restrictive (essential, no commas) · <strong>which</strong> = non-restrictive (extra info, commas)</p>
+                    </div>
+                    <div class="text-right flex items-center gap-3">
+                        <span id="score1" class="text-2xl font-bold text-blue-300">0<span class="text-sm text-blue-400">/20</span></span>
+                        <button onclick="checkSection('s1')" class="btn btn-sm bg-blue-600/40 hover:bg-blue-600/60 text-blue-200 border border-blue-500/30">Check</button>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-3" id="s1-exercises"></div>
+        </section>
+
+        <!-- ==================== SECTION 2: Must / Mustn't ==================== -->
+        <section id="section2">
+            <div class="section-gradient-2 rounded-2xl p-6 mb-6 border">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-red-200 flex items-center gap-2">
+                            <span class="text-3xl">2️⃣</span> Must / Mustn't + Verb
+                        </h2>
+                        <p class="text-red-300/70 text-sm mt-1">Fill in <strong>must</strong> or <strong>mustn't</strong> + the correct verb. <em>No verb hints given — deduce from context!</em></p>
+                    </div>
+                    <div class="text-right flex items-center gap-3">
+                        <span id="score2" class="text-2xl font-bold text-red-300">0<span class="text-sm text-red-400">/20</span></span>
+                        <button onclick="checkSection('s2')" class="btn btn-sm bg-red-600/40 hover:bg-red-600/60 text-red-200 border border-red-500/30">Check</button>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-3" id="s2-exercises"></div>
+        </section>
+
+        <!-- ==================== SECTION 3: Have to / Don't have to ==================== -->
+        <section id="section3">
+            <div class="section-gradient-3 rounded-2xl p-6 mb-6 border">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-amber-200 flex items-center gap-2">
+                            <span class="text-3xl">3️⃣</span> Have to / Don't have to + Verb
+                        </h2>
+                        <p class="text-amber-300/70 text-sm mt-1">Fill in the correct form + verb. <em>No verb hints — figure out the whole answer!</em></p>
+                    </div>
+                    <div class="text-right flex items-center gap-3">
+                        <span id="score3" class="text-2xl font-bold text-amber-300">0<span class="text-sm text-amber-400">/20</span></span>
+                        <button onclick="checkSection('s3')" class="btn btn-sm bg-amber-600/40 hover:bg-amber-600/60 text-amber-200 border border-amber-500/30">Check</button>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-3" id="s3-exercises"></div>
+        </section>
+
+        <!-- ==================== SECTION 4: -ing vs. -ed ==================== -->
+        <section id="section4">
+            <div class="section-gradient-4 rounded-2xl p-6 mb-6 border">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-200 flex items-center gap-2">
+                            <span class="text-3xl">4️⃣</span> Participial Adjectives: -ing vs. -ed
+                        </h2>
+                        <p class="text-emerald-300/70 text-sm mt-1"><strong>-ing</strong> = the cause / <strong>-ed</strong> = the feeling. Choose the correct form.</p>
+                    </div>
+                    <div class="text-right flex items-center gap-3">
+                        <span id="score4" class="text-2xl font-bold text-emerald-300">0<span class="text-sm text-emerald-400">/20</span></span>
+                        <button onclick="checkSection('s4')" class="btn btn-sm bg-emerald-600/40 hover:bg-emerald-600/60 text-emerald-200 border border-emerald-500/30">Check</button>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-3" id="s4-exercises"></div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-slate-950 text-slate-500 py-6 px-4 mt-12 text-center text-xs border-t border-slate-800">
+        <p>Sources: <em>The Farlex Grammar Book</em> · <em>Oxford Modern English Grammar</em> · <em>MUC Lecture 2022</em></p>
+        <p class="mt-1 text-slate-600">Advanced Grammar Practice Tool — No Verb Hints Edition</p>
+    </div>
+
+<script>
+// ===================== EXERCISE DATA =====================
+
+const exercises = {
+    s1: [
+        { before: "The evidence ", after: " was presented in court changed the jury's verdict.", answers: ["that"], hint: "Restrictive: identifies which evidence." },
+        { before: "The Panama Canal, ", after: " connects the Atlantic and Pacific oceans, took over 30 years to build.", answers: ["which"], hint: "Non-restrictive: the canal is already identified; this is extra info." },
+        { before: "She was the first person ", after: " noticed the fire in the building.", answers: ["that"], hint: "After 'first/only/superlatives' → use that." },
+        { before: "Our CEO's speech, ", after: " lasted nearly two hours, put half the audience to sleep.", answers: ["which"], hint: "Non-restrictive: commas = extra info." },
+        { before: "Is this the same argument ", after: " you made at the last meeting?", answers: ["that"], hint: "Restrictive: identifies the argument." },
+        { before: "The vaccine, ", after: " was developed in record time, has saved millions of lives.", answers: ["which"], hint: "Non-restrictive: extra info about a known vaccine." },
+        { before: "The only thing ", after: " matters to me is your safety.", answers: ["that"], hint: "After 'only' → use that." },
+        { before: "Her resignation letter, ", after: " she submitted on Friday, shocked the entire department.", answers: ["which"], hint: "Non-restrictive: commas = bonus info." },
+        { before: "Every complaint ", after: " we receive is taken seriously by our team.", answers: ["that"], hint: "Restrictive: which complaints? All that we receive." },
+        { before: "Mount Everest, ", after: " stands at 8,849 metres, remains the ultimate challenge for climbers.", answers: ["which"], hint: "Non-restrictive: Everest is already identified." },
+        { before: "The algorithm ", after: " powers the search engine processes billions of queries daily.", answers: ["that"], hint: "Restrictive: identifies which algorithm." },
+        { before: "His latest painting, ", after: " depicts a stormy sea, sold for €2 million at auction.", answers: ["which"], hint: "Non-restrictive: commas = extra info." },
+        { before: "There is nothing ", after: " can be done about it now.", answers: ["that"], hint: "After 'nothing/everything/anything' → use that." },
+        { before: "The ancient library of Alexandria, ", after: " housed thousands of scrolls, was destroyed centuries ago.", answers: ["which"], hint: "Non-restrictive: extra info about a known place." },
+        { before: "The candidate ", after: " the committee selected will start on Monday.", answers: ["that"], hint: "Restrictive: identifies which candidate." },
+        { before: "Her excuse, ", after: " involved a story about a stolen car, was completely unbelievable.", answers: ["which"], hint: "Non-restrictive: commas = bonus detail." },
+        { before: "It was the worst storm ", after: " the region had experienced in a decade.", answers: ["that"], hint: "After superlatives → use that." },
+        { before: "The report, ", after: " took our team six months to compile, was rejected in five minutes.", answers: ["which"], hint: "Non-restrictive: commas = extra info." },
+        { before: "All the documents ", after: " were stored in the basement have been destroyed by the flood.", answers: ["that"], hint: "Restrictive: identifies which documents." },
+        { before: "Darwin's theory of evolution, ", after: " was published in 1859, revolutionised our understanding of biology.", answers: ["which"], hint: "Non-restrictive: the theory is already identified." }
+    ],
+
+    s2: [
+        { before: "This information is classified. You ", after: " it a secret at all costs.", answers: ["must keep"], hint: "It's necessary to maintain secrecy." },
+        { before: "Those batteries are toxic. You ", after: " them in the normal rubbish bin.", answers: ["mustn't throw"], hint: "It's forbidden to discard them in normal waste." },
+        { before: "You've just had surgery. You ", after: " anything solid for the next 24 hours.", answers: ["mustn't eat"], hint: "It's forbidden to consume solid food after surgery." },
+        { before: "The babysitter cancelled. Someone ", after: " home and ", after2: " the children tonight.", answers: ["must go", "must look after"], hint: "It's necessary to return home and care for them.", isDouble: true, answers_combined: ["must go home and look after", "must go home and must look after"] },
+        { before: "That equipment is extremely delicate. You ", after: " it without proper training.", answers: ["mustn't use"], hint: "It's forbidden to operate it without training." },
+        { before: "I just witnessed an accident. I ", after: " the police immediately.", answers: ["must tell", "must call", "must inform"], hint: "It's necessary to report what you saw." },
+        { before: "This is a zero-tolerance school. Students ", after: " rude to teachers under any circumstances.", answers: ["mustn't be"], hint: "It's forbidden to behave rudely." },
+        { before: "She passed every exam with top marks. She ", after: " studied incredibly hard.", answers: ["must have"], hint: "Logical deduction about the past." },
+        { before: "The meeting starts in ten minutes. We ", after: " now or we'll be late.", answers: ["must go", "must leave", "must hurry"], hint: "It's necessary to depart immediately." },
+        { before: "This is a hospital. Visitors ", after: " any noise after 9 pm.", answers: ["mustn't make"], hint: "It's forbidden to create noise." },
+        { before: "We've got an early flight tomorrow. I ", after: " to set my alarm tonight.", answers: ["must remember", "mustn't forget"], hint: "It's essential not to forget." },
+        { before: "The river is dangerously polluted. You ", after: " the water under any circumstances.", answers: ["mustn't drink"], hint: "It's forbidden to consume the water." },
+        { before: "Your visa expires next week. You ", after: " it renewed before then.", answers: ["must get", "must have"], hint: "It's necessary to arrange renewal." },
+        { before: "This is a restricted military zone. Civilians ", after: " without official authorisation.", answers: ["mustn't enter"], hint: "It's forbidden to go in." },
+        { before: "The final exam is worth 60% of the grade. We ", after: " every single chapter.", answers: ["must study", "must review"], hint: "It's necessary to prepare thoroughly." },
+        { before: "It's a surprise birthday party for Anna. You absolutely ", after: " her about it.", answers: ["mustn't tell"], hint: "It's forbidden to reveal the secret." },
+        { before: "The deadline is in thirty minutes and we still have ten pages left. We ", after: " !", answers: ["must hurry"], hint: "It's urgently necessary to speed up." },
+        { before: "These patient records are protected by law. Staff ", after: " them to any unauthorised person.", answers: ["mustn't show", "mustn't reveal", "mustn't disclose"], hint: "It's forbidden to share them." },
+        { before: "He knows absolutely everything about the city. He ", after: " lived here for decades.", answers: ["must have"], hint: "Logical deduction about the past." },
+        { before: "There's thick ice on the road. You ", after: " faster than 30 km/h.", answers: ["mustn't drive", "mustn't go"], hint: "It's forbidden due to dangerous conditions." }
+    ],
+
+    s3: [
+        { before: "The office is on the tenth floor and the lift is broken. We ", after: " all the way up.", answers: ["have to walk", "have to climb"], hint: "External obligation — no other option." },
+        { before: "Tomorrow is a public holiday. Sarah ", after: " to the office.", answers: ["doesn't have to go", "doesn't have to come"], hint: "Not necessary — it's a holiday." },
+        { before: "His eyesight got worse last year and he ", after: " glasses for the first time.", answers: ["had to get", "had to wear", "had to buy"], hint: "Past obligation — no choice." },
+        { before: "The hotel includes breakfast. You ", after: " extra for your morning meal.", answers: ["don't have to pay"], hint: "Not necessary — it's included." },
+        { before: "Our car broke down in the middle of nowhere and we ", after: " for three hours in the rain.", answers: ["had to wait"], hint: "Past obligation — unpleasant but unavoidable." },
+        { before: "The dress code is very casual here. You ", after: " a suit and tie.", answers: ["don't have to wear"], hint: "Not necessary — it's casual." },
+        { before: "Lisa starts her shift at 4 am every day, which means she ", after: " extremely early.", answers: ["has to get up", "has to wake up"], hint: "External fact about her job." },
+        { before: "The concert is free for children under 12. They ", after: " a ticket.", answers: ["don't have to buy", "don't have to get", "don't have to have"], hint: "Not necessary — it's free for them." },
+        { before: "I couldn't find the venue anywhere, so I ", after: " a stranger on the street for directions.", answers: ["had to ask"], hint: "Past obligation — no other way." },
+        { before: "It's your day off. You ", after: " anything today if you don't want to.", answers: ["don't have to do"], hint: "Not necessary — it's your free day." },
+        { before: "There was no public transport after midnight, so we ", after: " the entire way home.", answers: ["had to walk"], hint: "Past obligation — only option." },
+        { before: "Jack is the boss's son. He ", after: " through the same interview process as everyone else.", answers: ["doesn't have to go"], hint: "Not necessary — privilege." },
+        { before: "The project deadline was moved to Friday, so the team ", after: " overtime all week.", answers: ["had to work"], hint: "Past obligation — tight deadline." },
+        { before: "You already submitted your application. You ", after: " anything else at this point.", answers: ["don't have to do", "don't have to submit"], hint: "Not necessary — already done." },
+        { before: "My grandmother is diabetic. She ", after: " her blood sugar every morning.", answers: ["has to check", "has to test", "has to monitor"], hint: "External medical obligation." },
+        { before: "Parking is free on Sundays. We ", after: " a parking ticket today.", answers: ["don't have to buy", "don't have to get", "don't have to pay for"], hint: "Not necessary — it's free." },
+        { before: "The power went out during the exam and all the students ", after: " the whole test again.", answers: ["had to take", "had to do", "had to retake", "had to redo"], hint: "Past obligation — unfortunate but required." },
+        { before: "Tom's company pays for his apartment. He ", after: " any rent himself.", answers: ["doesn't have to pay"], hint: "Not necessary — company covers it." },
+        { before: "The pipes burst in the middle of the night and we ", after: " an emergency plumber at 3 am.", answers: ["had to call"], hint: "Past obligation — emergency." },
+        { before: "The membership includes all classes. You ", after: " for individual sessions.", answers: ["don't have to pay", "don't have to book"], hint: "Not necessary — everything is included." }
+    ],
+
+    s4: [
+        { before: "We walked for 30 kilometres. By the end we were completely ", after: ".", answers: ["exhausted"], hint: "How did you feel? → -ed" },
+        { before: "The instructions were so ", after: " that nobody could assemble the furniture.", answers: ["confusing"], hint: "What were the instructions like? (cause) → -ing" },
+        { before: "I can't believe they offered me the job. I'm absolutely ", after: "!", answers: ["amazed", "astonished"], hint: "How do you feel? → -ed" },
+        { before: "He talks about himself non-stop. He's one of the most ", after: " people I know.", answers: ["boring"], hint: "He causes boredom in others → -ing" },
+        { before: "The documentary about deep-sea creatures was really ", after: ". I learnt so much.", answers: ["interesting", "fascinating"], hint: "What was the documentary like? (cause) → -ing" },
+        { before: "We waited three months for the product and it didn't work. We were extremely ", after: ".", answers: ["disappointed", "frustrated"], hint: "How did you feel? → -ed" },
+        { before: "Don't you find it ", after: " that he always arrives exactly one minute late?", answers: ["annoying", "irritating"], hint: "What is the situation like? (cause) → -ing" },
+        { before: "The children couldn't sleep. They were too ", after: " about Christmas morning.", answers: ["excited"], hint: "How did the children feel? → -ed" },
+        { before: "The conditions inside the abandoned factory were absolutely ", after: ". There was mould everywhere.", answers: ["disgusting", "shocking", "appalling"], hint: "What were the conditions like? (cause) → -ing" },
+        { before: "I had to give a speech in front of 500 people. I was ", after: ".", answers: ["terrified", "nervous", "scared"], hint: "How did you feel? → -ed" },
+        { before: "Have you heard the news? It's really ", after: " — nobody expected this.", answers: ["surprising", "shocking"], hint: "What is the news like? (cause) → -ing" },
+        { before: "She hasn't slept in 36 hours. She looks completely ", after: ".", answers: ["exhausted"], hint: "How does she look/feel? → -ed" },
+        { before: "The comedian was hilarious. The audience was thoroughly ", after: ".", answers: ["amused", "entertained"], hint: "How did the audience feel? → -ed" },
+        { before: "I don't understand these tax forms at all. I'm totally ", after: ".", answers: ["confused", "lost", "bewildered"], hint: "How do you feel? → -ed" },
+        { before: "That was the most ", after: " roller coaster I've ever been on. My hands were shaking.", answers: ["terrifying", "frightening"], hint: "What was the roller coaster like? (cause) → -ing" },
+        { before: "The neighbours play loud music every single night. It's so ", after: ".", answers: ["annoying", "irritating", "frustrating"], hint: "What is the situation like? (cause) → -ing" },
+        { before: "After working 14-hour shifts all week, the nurses were ", after: " beyond belief.", answers: ["exhausted", "tired"], hint: "How did the nurses feel? → -ed" },
+        { before: "The magician's final trick was truly ", after: ". Even the sceptics were speechless.", answers: ["amazing", "astonishing", "astounding"], hint: "What was the trick like? (cause) → -ing" },
+        { before: "I spilled coffee all over my boss on my first day. I was so ", after: ".", answers: ["embarrassed"], hint: "How did you feel? → -ed" },
+        { before: "She's lived in nine countries and speaks six languages. She's a really ", after: " person.", answers: ["interesting", "fascinating"], hint: "What is she like? (effect on others) → -ing" }
+    ]
+};
+
+// ===================== RENDER =====================
+
+const sectionColors = { s1: 'blue', s2: 'red', s3: 'amber', s4: 'emerald' };
+
+function renderExercises() {
+    for (const [section, items] of Object.entries(exercises)) {
+        const container = document.getElementById(`${section}-exercises`);
+        const color = sectionColors[section];
+
+        items.forEach((ex, i) => {
+            const longestAnswer = ex.answers_combined
+                ? Math.max(...ex.answers_combined.map(a => a.length))
+                : Math.max(...ex.answers.map(a => a.length));
+            const inputWidth = Math.max(longestAnswer * 12 + 30, 160);
+
+            const div = document.createElement('div');
+            div.className = 'exercise-card rounded-xl p-4 shadow-sm';
+            div.id = `${section}-q${i}`;
+
+            // Build the sentence
+            let sentenceHTML;
+            if (ex.isDouble) {
+                sentenceHTML = `
+                    <span>${ex.before}</span>
+                    <input type="text" id="${section}-input${i}"
+                        class="answer-input inline-block border-2 border-slate-600 rounded-lg px-3 py-1.5 text-center font-semibold focus:outline-none"
+                        style="width: ${inputWidth + 100}px; min-width: 200px;"
+                        data-section="${section}" data-index="${i}"
+                        autocomplete="off" spellcheck="false" placeholder="…"
+                        onkeydown="if(event.key==='Enter'){checkSingle('${section}',${i})}"/>
+                    <span>${ex.after2}</span>
+                `;
+            } else {
+                sentenceHTML = `
+                    <span>${ex.before}</span>
+                    <input type="text" id="${section}-input${i}"
+                        class="answer-input inline-block border-2 border-slate-600 rounded-lg px-3 py-1.5 text-center font-semibold focus:outline-none"
+                        style="width: ${inputWidth}px; min-width: 160px;"
+                        data-section="${section}" data-index="${i}"
+                        autocomplete="off" spellcheck="false" placeholder="…"
+                        onkeydown="if(event.key==='Enter'){checkSingle('${section}',${i})}"/>
+                    <span>${ex.after}</span>
+                `;
+            }
+
+            div.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-${color}-500/20 text-${color}-400 flex items-center justify-center font-bold text-sm border border-${color}-500/30">${i + 1}</span>
+                    <div class="flex-1">
+                        <p class="text-slate-200 leading-relaxed exercise-sentence flex flex-wrap items-center gap-1">
+                            ${sentenceHTML}
+                        </p>
+                        <div class="flex items-center justify-between mt-2 flex-wrap gap-2">
+                            <div>
+                                <span class="hint-btn text-slate-500 select-none" onclick="toggleHint('${section}',${i})">🔍 Show hint</span>
+                                <div id="${section}-hint${i}" class="hint-text">${ex.hint}</div>
+                            </div>
+                            <div id="${section}-feedback${i}" class="correction-text font-medium"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+}
+
+function toggleHint(section, index) {
+    const hint = document.getElementById(`${section}-hint${index}`);
+    hint.classList.toggle('show');
+}
+
+// ===================== CHECK LOGIC =====================
+
+function normalize(str) {
+    return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[''`]/g, "'").replace(/\.$/, '');
+}
+
+function checkSingle(section, index) {
+    const input = document.getElementById(`${section}-input${index}`);
+    const feedback = document.getElementById(`${section}-feedback${index}`);
+    const card = document.getElementById(`${section}-q${index}`);
+    const ex = exercises[section][index];
+    const userAnswer = normalize(input.value);
+
+    if (!userAnswer) {
+        input.classList.remove('correct', 'incorrect');
+        card.classList.remove('was-correct', 'was-incorrect');
+        feedback.innerHTML = '';
+        return null;
+    }
+
+    // Build list of acceptable answers
+    let acceptableAnswers;
+    if (ex.answers_combined) {
+        acceptableAnswers = [...ex.answers, ...ex.answers_combined].map(a => normalize(a));
+    } else {
+        acceptableAnswers = ex.answers.map(a => normalize(a));
+    }
+
+    // Add "must not" variants for "mustn't"
+    const expanded = [];
+    acceptableAnswers.forEach(a => {
+        expanded.push(a);
+        if (a.includes("mustn't")) expanded.push(a.replace("mustn't", "must not"));
+        if (a.includes("don't have to")) expanded.push(a.replace("don't have to", "do not have to"));
+        if (a.includes("doesn't have to")) expanded.push(a.replace("doesn't have to", "does not have to"));
+    });
+
+    const isCorrect = expanded.some(a => userAnswer === a);
+
+    input.classList.remove('correct', 'incorrect');
+    card.classList.remove('was-correct', 'was-incorrect');
+
+    if (isCorrect) {
+        input.classList.add('correct');
+        card.classList.add('was-correct');
+        feedback.innerHTML = '<span class="text-green-400">✅ Correct!</span>';
+    } else {
+        input.classList.add('incorrect');
+        card.classList.add('was-incorrect');
+        const primary = ex.answers_combined ? ex.answers_combined[0] : ex.answers[0];
+        feedback.innerHTML = `<span class="text-red-400">❌ <strong>${primary}</strong></span>`;
+    }
+
+    updateOverallScore();
+    return isCorrect;
+}
+
+function checkSection(section) {
+    let correct = 0;
+    const total = exercises[section].length;
+    for (let i = 0; i < total; i++) {
+        const result = checkSingle(section, i);
+        if (result === true) correct++;
+    }
+    const sectionNum = { s1: 1, s2: 2, s3: 3, s4: 4 }[section];
+    document.getElementById(`score${sectionNum}`).innerHTML = `${correct}<span class="text-sm opacity-60">/${total}</span>`;
+    updateOverallScore();
+}
+
+function checkAll() {
+    ['s1', 's2', 's3', 's4'].forEach(s => checkSection(s));
+}
+
+function updateOverallScore() {
+    let totalCorrect = 0;
+    const totalQuestions = 80;
+
+    ['s1', 's2', 's3', 's4'].forEach((section, idx) => {
+        let correct = 0;
+        exercises[section].forEach((_, i) => {
+            const input = document.getElementById(`${section}-input${i}`);
+            if (input && input.classList.contains('correct')) correct++;
+        });
+        totalCorrect += correct;
+        const total = exercises[section].length;
+        document.getElementById(`score${idx + 1}`).innerHTML = `${correct}<span class="text-sm opacity-60">/${total}</span>`;
+        document.getElementById(`miniScore${idx + 1}`).textContent = `S${idx + 1}: ${correct}`;
+    });
+
+    document.getElementById('overallScore').textContent = totalCorrect;
+    const pct = Math.round((totalCorrect / totalQuestions) * 100);
+    document.getElementById('overallPercent').textContent = `${pct}%`;
+
+    // Update ring
+    const ring = document.getElementById('scoreRing');
+    const circumference = 2 * Math.PI * 24; // r=24
+    const offset = circumference - (totalCorrect / totalQuestions) * circumference;
+    ring.style.strokeDashoffset = offset;
+
+    // Ring color
+    if (pct >= 80) ring.style.stroke = '#10b981';
+    else if (pct >= 50) ring.style.stroke = '#f59e0b';
+    else if (pct > 0) ring.style.stroke = '#ef4444';
+    else ring.style.stroke = '#818cf8';
+}
+
+function resetAll() {
+    if (!confirm('Reset all answers? This cannot be undone.')) return;
+
+    document.querySelectorAll('.answer-input').forEach(input => {
+        input.value = '';
+        input.classList.remove('correct', 'incorrect');
+    });
+    document.querySelectorAll('.exercise-card').forEach(card => {
+        card.classList.remove('was-correct', 'was-incorrect');
+    });
+    document.querySelectorAll('[id$="-feedback"]').forEach(el => {
+        if (el.id.match(/^s\d-feedback\d+$/)) el.innerHTML = '';
+    });
+    document.querySelectorAll('.hint-text').forEach(el => el.classList.remove('show'));
+
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById(`score${i}`).innerHTML = `0<span class="text-sm opacity-60">/20</span>`;
+        document.getElementById(`miniScore${i}`).textContent = `S${i}: 0`;
+    }
+    document.getElementById('overallScore').textContent = '0';
+    document.getElementById('overallPercent').textContent = '0%';
+    document.getElementById('scoreRing').style.strokeDashoffset = '150.8';
+    document.getElementById('scoreRing').style.stroke = '#818cf8';
+}
+
+// ===================== INIT =====================
+renderExercises();
+</script>
+
+</body>
+</html>
